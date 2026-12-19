@@ -43,6 +43,18 @@ CSRF_TRUSTED_ORIGINS = env_list(
     ["http://localhost:8000", "http://127.0.0.1:8000"],
 )
 
+# Automatically trust Render.com hostname when deployed on Render
+RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME")
+if RENDER_EXTERNAL_HOSTNAME:
+    if RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    render_origin = f"https://{RENDER_EXTERNAL_HOSTNAME}"
+    if render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(render_origin)
+
+# Allow Django to serve uploaded/seeded /media/ files on PaaS hosts without Nginx (e.g. Render)
+SERVE_MEDIA = env_bool("SERVE_MEDIA", default=bool(os.getenv("RENDER")))
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",

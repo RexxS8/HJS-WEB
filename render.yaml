@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: hjs-web
+    runtime: python
+    region: singapore
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && python manage.py seed_hjs && gunicorn hjs_project.wsgi:application --bind 0.0.0.0:$PORT --workers 2
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: DEBUG
+        value: "False"
+      - key: SERVE_MEDIA
+        value: "True"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TIME_ZONE
+        value: "Asia/Jakarta"
+      - key: SECURE_SSL_REDIRECT
+        value: "False"
+      - key: SESSION_COOKIE_SECURE
+        value: "True"
+      - key: CSRF_COOKIE_SECURE
+        value: "True"
