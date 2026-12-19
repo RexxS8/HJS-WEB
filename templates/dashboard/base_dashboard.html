@@ -1,0 +1,214 @@
+{% load static hjs_tags %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin Dashboard{% endblock %} — {{ site_settings.store_name|default:"Heri Jaya Sun (HJS)" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  {% if site_settings and site_settings.logo %}
+    <link rel="icon" href="{{ site_settings.logo.url }}">
+  {% else %}
+    <link rel="icon" href="{% static 'img/hjs-logo.jpeg' %}">
+  {% endif %}
+
+  {% if has_compiled_css %}
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+  {% else %}
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              hjs: {
+                orange: "#E06319",
+                "orange-hover": "#C25110",
+                gold: "#F2B705",
+                "gold-soft": "#FEF3C7",
+                cream: "#FFFBF5",
+                slate: "#1F2937",
+                muted: "#6B7280",
+              },
+              mp: {
+                shopee: "#EE4D2D",
+                tokopedia: "#03AC0E",
+                tiktok: "#111827",
+                "tiktok-accent": "#FE2C55",
+                whatsapp: "#25D366",
+              },
+            },
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      [x-cloak] { display: none !important; }
+      .btn-hjs-primary {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        border-radius: 0.75rem; background-color: #E06319; padding: 0.625rem 1.25rem;
+        font-size: 0.875rem; font-weight: 600; color: #fff;
+      }
+      .btn-hjs-secondary {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        border-radius: 0.75rem; border: 1px solid #fed7aa; background-color: #FFFBF5;
+        padding: 0.625rem 1.25rem; font-size: 0.875rem; font-weight: 600; color: #E06319;
+      }
+      .hjs-input {
+        display: block; width: 100%; border-radius: 0.75rem; border: 1px solid #e5e7eb;
+        background: #fff; padding: 0.625rem 0.875rem; font-size: 0.875rem; color: #1F2937;
+      }
+      .hjs-card {
+        border-radius: 1rem; border: 1px solid #ffedd5; background: #fff;
+      }
+    </style>
+  {% endif %}
+
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-[#FAF7F2] text-hjs-slate font-sans" x-data="{ sidebarOpen: false }">
+
+  <div class="min-h-screen flex">
+    <!-- Mobile Backdrop -->
+    <div
+      x-show="sidebarOpen"
+      x-cloak
+      @click="sidebarOpen = false"
+      class="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
+    ></div>
+
+    <!-- Sidebar -->
+    <aside
+      :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+      class="fixed inset-y-0 left-0 z-50 w-64 bg-[#1C1917] text-gray-200 flex flex-col transition-transform duration-200 lg:static lg:inset-auto shrink-0 shadow-2xl lg:shadow-none"
+    >
+      <!-- Sidebar Brand -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-white/10">
+        <a href="{% url 'dashboard:overview' %}" class="flex items-center gap-2.5">
+          <div class="h-9 w-9 rounded-full overflow-hidden border-2 border-hjs-gold bg-white shrink-0">
+            {% if site_settings and site_settings.logo %}
+              <img src="{{ site_settings.logo.url }}" alt="HJS" class="h-full w-full object-cover">
+            {% else %}
+              <img src="{% static 'img/hjs-logo.jpeg' %}" alt="HJS" class="h-full w-full object-cover">
+            {% endif %}
+          </div>
+          <div class="leading-tight">
+            <span class="block text-sm font-extrabold text-white">HJS Admin</span>
+            <span class="block text-[10px] text-hjs-gold font-semibold">Dashboard Toko</span>
+          </div>
+        </a>
+        <button type="button" @click="sidebarOpen = false" class="lg:hidden text-gray-400 hover:text-white p-1">✕</button>
+      </div>
+
+      <!-- Nav Items -->
+      <nav class="flex-1 px-3 py-5 space-y-1 overflow-y-auto text-sm">
+        <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-2">Utama</p>
+
+        <a href="{% url 'dashboard:overview' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition {% if active_nav == 'overview' %}bg-hjs-orange text-white shadow-sm{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></svg>
+          <span>Overview &amp; Analisa</span>
+        </a>
+
+        <a href="{% url 'dashboard:product_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition {% if active_nav == 'products' %}bg-hjs-orange text-white shadow-sm{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg>
+          <span>Produk Katalog</span>
+        </a>
+
+        <p class="px-3 pt-4 text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-2">Konten Toko</p>
+
+        <a href="{% url 'dashboard:category_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition {% if active_nav == 'categories' %}bg-hjs-orange text-white shadow-sm{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg>
+          <span>Kategori</span>
+        </a>
+
+        <a href="{% url 'dashboard:banner_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition {% if active_nav == 'banners' %}bg-hjs-orange text-white shadow-sm{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg>
+          <span>Hero Banner</span>
+        </a>
+
+        <a href="{% url 'dashboard:social_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition {% if active_nav == 'social' %}bg-hjs-orange text-white shadow-sm{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z"/></svg>
+          <span>Showcase Medsos</span>
+        </a>
+
+        <p class="px-3 pt-4 text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-2">Konfigurasi</p>
+
+        <a href="{% url 'dashboard:settings' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition {% if active_nav == 'settings' %}bg-hjs-orange text-white shadow-sm{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+          <span>Pengaturan &amp; Pixel</span>
+        </a>
+
+        <a href="/django-admin/" target="_blank" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-400 hover:bg-white/10 hover:text-white transition">
+          <span>↗ Django Admin (Cadangan)</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-4 border-t border-white/10 space-y-2.5">
+        <a href="{% url 'core:home' %}" target="_blank" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 hover:bg-white/15 px-3 py-2 text-xs font-bold text-hjs-gold transition">
+          <span>Buka Website Toko ↗</span>
+        </a>
+        <form method="post" action="{% url 'dashboard:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="w-full inline-flex items-center justify-center rounded-xl border border-white/15 hover:bg-red-500/20 hover:border-red-400/40 px-3 py-2 text-xs font-semibold text-gray-300 hover:text-red-200 transition">
+            Keluar ({{ request.user.username }})
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-orange-100 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            @click="sidebarOpen = true"
+            aria-label="Buka sidebar"
+            class="lg:hidden h-10 w-10 rounded-xl border border-orange-100 bg-hjs-cream text-hjs-slate flex items-center justify-center"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+          </button>
+          <h1 class="text-base sm:text-lg font-extrabold text-hjs-slate truncate">
+            {% block page_heading %}Dashboard Admin{% endblock %}
+          </h1>
+        </div>
+        <div class="flex items-center gap-3">
+          {% block header_actions %}{% endblock %}
+          <a href="{% url 'dashboard:product_create' %}" class="hidden sm:inline-flex btn-hjs-primary text-xs px-3.5 py-2">
+            + Tambah Produk
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Body -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+        {% if messages %}
+          <div class="space-y-2">
+            {% for message in messages %}
+              <div class="rounded-xl px-4 py-3 text-sm font-semibold border
+                {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-700
+                {% elif message.tags == 'warning' %}bg-amber-50 border-amber-200 text-amber-800
+                {% else %}bg-emerald-50 border-emerald-200 text-emerald-800{% endif %}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

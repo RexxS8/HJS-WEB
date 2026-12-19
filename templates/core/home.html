@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+{% load static hjs_tags %}
+
+{% block content %}
+<!-- Hero Banner Slider Section -->
+<section class="relative bg-gradient-to-b from-hjs-cream via-white to-white pt-4 sm:pt-6 pb-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    {% if banners %}
+      <div
+        x-data="{
+          current: 0,
+          total: {{ banners|length }},
+          timer: null,
+          start() {
+            if (this.total > 1) {
+              this.timer = setInterval(() => this.next(), 6000);
+            }
+          },
+          stop() { clearInterval(this.timer); },
+          next() { this.current = (this.current + 1) % this.total; },
+          prev() { this.current = (this.current - 1 + this.total) % this.total; }
+        }"
+        x-init="start()"
+        @mouseenter="stop()"
+        @mouseleave="start()"
+        class="relative overflow-hidden rounded-3xl shadow-xl border border-orange-100 bg-hjs-slate"
+      >
+        <div class="relative min-h-[360px] sm:min-h-[420px] lg:min-h-[460px]">
+          {% for banner in banners %}
+            <div
+              x-show="current === {{ forloop.counter0 }}"
+              x-transition:enter="transition ease-out duration-500"
+              x-transition:enter-start="opacity-0 scale-[1.01]"
+              x-transition:enter-end="opacity-100 scale-100"
+              x-transition:leave="transition ease-in duration-300"
+              x-transition:leave-start="opacity-100"
+              x-transition:leave-end="opacity-0"
+              {% if not forloop.first %}x-cloak{% endif %}
+              class="absolute inset-0 flex items-center"
+            >
+              {% if banner.image %}
+                <img src="{{ banner.image.url }}" alt="{{ banner.title }}" class="absolute inset-0 h-full w-full object-cover">
+              {% endif %}
+              <div class="absolute inset-0 bg-gradient-to-r from-hjs-slate/90 via-hjs-slate/70 to-hjs-slate/25"></div>
+
+              <div class="relative z-10 w-full px-6 sm:px-12 lg:px-16 py-10 max-w-2xl space-y-4">
+                {% if banner.badge_text %}
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-hjs-gold px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-hjs-slate shadow">
+                    ★ {{ banner.badge_text }}
+                  </span>
+                {% endif %}
+                <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight tracking-tight">
+                  {{ banner.title }}
+                </h1>
+                {% if banner.subtitle %}
+                  <p class="text-sm sm:text-base text-gray-100/95 leading-relaxed max-w-xl">
+                    {{ banner.subtitle }}
+                  </p>
+                {% endif %}
+                <div class="pt-2 flex flex-wrap items-center gap-3">
+                  <a href="{{ banner.cta_url|default:'/produk/' }}" class="btn-hjs-primary px-6 py-3 text-sm sm:text-base shadow-lg">
+                    <span>{{ banner.cta_text|default:"Belanja Sekarang" }}</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                  <a href="{% url 'core:wholesale' %}" class="inline-flex items-center justify-center rounded-xl bg-white/15 backdrop-blur border border-white/30 px-5 py-3 text-sm font-bold text-white hover:bg-white/25 transition">
+                    Info Paket Grosir
+                  </a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if banners|length > 1 %}
+          <!-- Prev / Next Buttons -->
+          <button
+            type="button"
+            @click="prev()"
+            aria-label="Banner sebelumnya"
+            class="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 h-10 w-10 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur text-white items-center justify-center transition"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5"/></svg>
+          </button>
+          <button
+            type="button"
+            @click="next()"
+            aria-label="Banner berikutnya"
+            class="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 h-10 w-10 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur text-white items-center justify-center transition"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+          </button>
+
+          <!-- Dots -->
+          <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+            {% for banner in banners %}
+              <button
+                type="button"
+                @click="current = {{ forloop.counter0 }}"
+                :class="current === {{ forloop.counter0 }} ? 'w-7 bg-hjs-gold' : 'w-2.5 bg-white/50 hover:bg-white/80'"
+                aria-label="Slide {{ forloop.counter }}"
+                class="h-2.5 rounded-full transition-all duration-300"
+              ></button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% else %}
+      <!-- Fallback Hero if no banner exists -->
+      <div class="rounded-3xl bg-gradient-to-br from-hjs-orange via-hjs-orange-hover to-amber-700 p-8 sm:p-14 text-white shadow-xl">
+        <span class="inline-flex items-center rounded-full bg-hjs-gold px-3.5 py-1 text-xs font-extrabold text-hjs-slate">HERI JAYA SUN OFFICIAL</span>
+        <h1 class="mt-4 text-3xl sm:text-5xl font-extrabold leading-tight max-w-2xl">
+          Pusat Grosir &amp; Eceran Fashion Wanita &amp; Baju Tidur Termurah
+        </h1>
+        <p class="mt-3 text-orange-50 max-w-xl">Piyama, Daster, Setelan Wanita, Kimono, dan Baju Hamil dari All Size hingga Jumbo (max BB 75kg).</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="{% url 'catalog:product_list' %}" class="inline-flex items-center rounded-xl bg-white px-6 py-3 text-sm font-extrabold text-hjs-orange shadow hover:bg-hjs-cream transition">Lihat Semua Katalog →</a>
+          <a href="{% url 'core:wholesale' %}" class="inline-flex items-center rounded-xl border border-white/40 bg-white/10 px-6 py-3 text-sm font-bold text-white hover:bg-white/20 transition">Paket Grosir &amp; Reseller</a>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- USP Trust Strip -->
+    <div class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="rounded-2xl border border-orange-100 bg-hjs-cream p-4 flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-hjs-orange/15 text-hjs-orange flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+        </div>
+        <div>
+          <p class="text-xs sm:text-sm font-extrabold text-hjs-slate">Kirim Hari Sama</p>
+          <p class="text-[11px] sm:text-xs text-hjs-muted">Order &lt; 15.00 WIB (Sen-Sab)</p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-orange-100 bg-hjs-cream p-4 flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-hjs-gold/30 text-hjs-orange flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6Z"/></svg>
+        </div>
+        <div>
+          <p class="text-xs sm:text-sm font-extrabold text-hjs-slate">Harga Grosir Termurah</p>
+          <p class="text-[11px] sm:text-xs text-hjs-muted">Tersedia All Size – Jumbo 75kg</p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-orange-100 bg-hjs-cream p-4 flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg>
+        </div>
+        <div>
+          <p class="text-xs sm:text-sm font-extrabold text-hjs-slate">Bisa COD Marketplace</p>
+          <p class="text-[11px] sm:text-xs text-hjs-muted">Shopee, Tokopedia, TikTok Shop</p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-orange-100 bg-hjs-cream p-4 flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-amber-100 text-hjs-orange flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z"/></svg>
+        </div>
+        <div>
+          <p class="text-xs sm:text-sm font-extrabold text-hjs-slate">Open Reseller</p>
+          <p class="text-[11px] sm:text-xs text-hjs-muted">Eceran &amp; Paket Grosir Siap</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Category Grid Section -->
+{% if categories %}
+<section class="py-10 sm:py-14 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-end justify-between gap-4 mb-7">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-hjs-orange">Pilihan Kategori</span>
+        <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-hjs-slate">Belanja Berdasarkan Kategori</h2>
+      </div>
+      <a href="{% url 'catalog:product_list' %}" class="text-sm font-bold text-hjs-orange hover:text-hjs-orange-hover shrink-0">
+        Lihat Semua →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-5">
+      {% for cat in categories %}
+        <a href="{{ cat.get_absolute_url }}" class="group flex flex-col items-center text-center p-3 rounded-2xl border border-orange-100 bg-hjs-cream/50 hover:bg-hjs-cream hover:border-hjs-orange/50 hover:shadow-card transition">
+          <div class="w-full aspect-square rounded-xl overflow-hidden bg-white border border-orange-50 mb-3">
+            {% if cat.thumbnail %}
+              <img src="{{ cat.thumbnail.url }}" alt="{{ cat.name }}" loading="lazy" class="h-full w-full object-cover group-hover:scale-105 transition duration-500">
+            {% else %}
+              <div class="h-full w-full flex items-center justify-center bg-hjs-gold-soft/40 text-hjs-orange font-extrabold text-2xl">
+                {{ cat.name|slice:":1" }}
+              </div>
+            {% endif %}
+          </div>
+          <h3 class="text-sm font-bold text-hjs-slate group-hover:text-hjs-orange transition line-clamp-1">{{ cat.name }}</h3>
+          <span class="text-[11px] text-hjs-muted mt-0.5">{{ cat.active_product_count }} produk</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Featured Products Section -->
+<section class="py-12 sm:py-16 bg-hjs-cream border-y border-orange-100/80">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="inline-flex items-center rounded-full bg-hjs-gold-soft px-3 py-1 text-xs font-extrabold text-hjs-orange">
+          KOLEKSI TERLARIS HJS
+        </span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-hjs-slate">Produk Unggulan &amp; Promo Spesial</h2>
+        <p class="mt-1 text-sm text-hjs-muted">Klik produk untuk melihat detail bahan, size chart (All Size – Jumbo), dan link checkout resmi.</p>
+      </div>
+      <a href="{% url 'catalog:product_list' %}" class="btn-hjs-secondary self-start sm:self-auto shrink-0">
+        Jelajahi Semua Katalog →
+      </a>
+    </div>
+
+    {% if featured_products %}
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
+        {% for product in featured_products %}
+          {% include "partials/product_card.html" with product=product %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="rounded-2xl bg-white border border-orange-100 p-10 text-center text-hjs-muted">
+        Produk katalog belum tersedia. Tambahkan melalui Dashboard Admin.
+      </div>
+    {% endif %}
+
+    <div class="mt-10 text-center">
+      <a href="{% url 'catalog:product_list' %}" class="btn-hjs-primary px-8 py-3.5 text-sm sm:text-base">
+        Lihat Seluruh Koleksi Produk →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Paket Grosir & Open Reseller Banner -->
+<section class="py-12 sm:py-16 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-hjs-orange via-[#D85A14] to-amber-600 text-white shadow-xl">
+      <div class="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-hjs-gold/25 blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-16 -bottom-16 h-64 w-64 rounded-full bg-black/15 blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 p-7 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-4">
+          <span class="inline-flex items-center rounded-full bg-hjs-gold px-3.5 py-1 text-xs font-extrabold text-hjs-slate uppercase tracking-wider">
+            KHUSUS GROSIR &amp; OPEN RESELLER
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight">
+            Mau Jualan Baju Tidur &amp; Daster Laris Manis? Ambil Langsung di Pusat Grosir HJS!
+          </h2>
+          <p class="text-sm sm:text-base text-orange-50/95 leading-relaxed max-w-2xl">
+            Dapatkan harga grosir termurah langsung dari tangan pertama untuk piyama, daster, kimono, setelan embos, hingga baju hamil.
+            Cocok untuk reseller pemula, live seller TikTok/Shopee, hingga toko offline.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a
+              href="{% url 'analytics_go:store' 'whatsapp' %}?type=wholesale"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track-platform="whatsapp"
+              class="inline-flex items-center gap-2 rounded-xl bg-mp-whatsapp hover:bg-mp-whatsapp-hover px-6 py-3.5 text-sm sm:text-base font-extrabold text-white shadow-lg transition"
+            >
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.03 2C6.51 2 2.02 6.49 2.02 12c0 1.77.46 3.49 1.34 5.01L2 22l5.13-1.34A9.96 9.96 0 0 0 12.03 22c5.52 0 10-4.49 10-10s-4.48-10-10-10zm5.82 14.17c-.24.69-1.41 1.31-1.96 1.4-.5.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.3-5.06-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.47.27-.29.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.37 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.72-.17 1.41z"/></svg>
+              <span>Tanya Paket Grosir via WhatsApp</span>
+            </a>
+            <a href="{% url 'core:wholesale' %}" class="inline-flex items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 px-6 py-3.5 text-sm sm:text-base font-bold text-white transition">
+              Pelajari Info Grosir
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4">
+          <div class="rounded-2xl bg-white/15 backdrop-blur border border-white/25 p-5 space-y-3 text-sm">
+            <h3 class="font-extrabold text-hjs-gold uppercase tracking-wider text-xs">Keunggulan Mitra HJS</h3>
+            <ul class="space-y-2.5 text-orange-50">
+              <li class="flex items-start gap-2"><span>✓</span><span>Harga pusat grosir super kompetitif untuk dijual lagi</span></li>
+              <li class="flex items-start gap-2"><span>✓</span><span>Model &amp; motif kekinian selalu update setiap minggu</span></li>
+              <li class="flex items-start gap-2"><span>✓</span><span>Ukuran lengkap All Size hingga Jumbo (max BB 75kg)</span></li>
+              <li class="flex items-start gap-2"><span>✓</span><span>Packing aman &amp; pengiriman cepat Senin–Sabtu</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Social Media Showcase Section -->
+{% if social_posts %}
+<section class="py-12 sm:py-16 bg-hjs-cream border-t border-orange-100/80">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-hjs-orange">Update Harian &amp; Live Spill</span>
+        <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-hjs-slate">Ikuti Keseruan @herijayasun</h2>
+        <p class="mt-1 text-sm text-hjs-muted">Cek spill bahan, review pemakaian nyata, dan promo flash sale di TikTok &amp; Instagram resmi kami.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        {% if site_settings.tiktok_social_url %}
+          <a href="{% url 'analytics_go:store' 'tiktok_social' %}" target="_blank" rel="noopener noreferrer" data-track-platform="tiktok_social" class="inline-flex items-center gap-2 rounded-xl bg-mp-tiktok hover:bg-black px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm transition">
+            <span class="h-2 w-2 rounded-full bg-mp-tiktok-accent"></span>
+            <span>Ikuti TikTok @herijayasun</span>
+          </a>
+        {% endif %}
+        {% if site_settings.instagram_url %}
+          <a href="{% url 'analytics_go:store' 'instagram' %}" target="_blank" rel="noopener noreferrer" data-track-platform="instagram" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-pink-600 to-orange-500 hover:opacity-95 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm transition">
+            <span>Ikuti Instagram @herijayasun</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
+      {% for post in social_posts %}
+        <a
+          href="{% url 'analytics_go:social' post.id %}"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track-platform="{% if post.platform == 'tiktok' %}tiktok_social{% else %}instagram{% endif %}"
+          class="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-hjs-slate shadow-card hover:shadow-card-hover transition"
+        >
+          {% if post.thumbnail %}
+            <img src="{{ post.thumbnail.url }}" alt="{{ post.title }}" loading="lazy" class="h-full w-full object-cover group-hover:scale-105 transition duration-500">
+          {% endif %}
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+          <div class="absolute top-2.5 left-2.5">
+            {% if post.platform == "tiktok" %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-black/80 px-2.5 py-1 text-[10px] font-bold text-white">
+                <span class="h-1.5 w-1.5 rounded-full bg-mp-tiktok-accent"></span> TikTok
+              </span>
+            {% else %}
+              <span class="inline-flex items-center rounded-full bg-gradient-to-r from-pink-600 to-amber-500 px-2.5 py-1 text-[10px] font-bold text-white">
+                Instagram
+              </span>
+            {% endif %}
+          </div>
+          <div class="absolute bottom-3 left-3 right-3">
+            <p class="text-xs font-bold text-white line-clamp-2 leading-snug group-hover:text-hjs-gold transition">
+              {{ post.title }}
+            </p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

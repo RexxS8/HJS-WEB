@@ -1,0 +1,41 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}Manajemen Kategori{% endblock %}
+{% block page_heading %}Manajemen Kategori Produk{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between gap-4">
+  <p class="text-sm text-hjs-muted">Atur 6 kategori utama beserta thumbnail dan urutan tampil di halaman depan.</p>
+  <a href="{% url 'dashboard:category_create' %}" class="btn-hjs-primary shrink-0">+ Tambah Kategori</a>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+  {% for cat in categories %}
+    <div class="hjs-card p-4 flex items-center gap-4">
+      <div class="h-16 w-16 rounded-xl overflow-hidden bg-hjs-cream border border-orange-100 shrink-0">
+        {% if cat.thumbnail %}
+          <img src="{{ cat.thumbnail.url }}" alt="{{ cat.name }}" class="h-full w-full object-cover">
+        {% else %}
+          <div class="h-full w-full flex items-center justify-center text-hjs-orange font-extrabold text-xl">{{ cat.name|slice:":1" }}</div>
+        {% endif %}
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="rounded bg-orange-50 px-1.5 py-0.5 text-[10px] font-bold text-hjs-orange">#{{ cat.order }}</span>
+          <h3 class="font-extrabold text-hjs-slate truncate">{{ cat.name }}</h3>
+        </div>
+        <p class="text-xs text-hjs-muted mt-0.5">{{ cat.product_count }} produk • {% if cat.is_active %}<span class="text-emerald-600 font-semibold">Aktif</span>{% else %}<span class="text-gray-400">Nonaktif</span>{% endif %}</p>
+        <div class="mt-2.5 flex items-center gap-2">
+          <a href="{% url 'dashboard:category_edit' cat.id %}" class="rounded-lg bg-orange-50 px-3 py-1 text-xs font-bold text-hjs-orange hover:bg-orange-100">Edit</a>
+          <form method="post" action="{% url 'dashboard:category_delete' cat.id %}" onsubmit="return confirm('Hapus kategori {{ cat.name|escapejs }}?');">
+            {% csrf_token %}
+            <button type="submit" class="rounded-lg bg-red-50 px-3 py-1 text-xs font-bold text-red-600 hover:bg-red-100">Hapus</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-span-full hjs-card p-10 text-center text-sm text-hjs-muted">Belum ada kategori.</div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}Showcase Medsos{% endblock %}
+{% block page_heading %}Manajemen Showcase TikTok &amp; Instagram{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between gap-4">
+  <p class="text-sm text-hjs-muted">Pilih konten terbaik dari @herijayasun untuk ditampilkan di halaman depan toko.</p>
+  <a href="{% url 'dashboard:social_create' %}" class="btn-hjs-primary shrink-0">+ Tambah Konten</a>
+</div>
+
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+  {% for post in posts %}
+    <div class="hjs-card overflow-hidden flex flex-col">
+      <div class="relative aspect-[3/4] bg-hjs-slate">
+        {% if post.thumbnail %}
+          <img src="{{ post.thumbnail.url }}" alt="{{ post.title }}" class="h-full w-full object-cover">
+        {% endif %}
+        <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+          <span class="rounded-full bg-black/75 px-2.5 py-0.5 text-[10px] font-bold text-white">{{ post.get_platform_display }}</span>
+          <span class="rounded-full bg-hjs-gold px-2 py-0.5 text-[10px] font-extrabold text-hjs-slate">#{{ post.order }}</span>
+        </div>
+      </div>
+      <div class="p-4 flex-1 flex flex-col">
+        <p class="text-sm font-bold text-hjs-slate line-clamp-2">{{ post.title }}</p>
+        <p class="text-[11px] mt-1 {% if post.is_active %}text-emerald-600 font-semibold{% else %}text-gray-400{% endif %}">
+          {% if post.is_active %}Aktif{% else %}Nonaktif{% endif %}
+        </p>
+        <div class="mt-auto pt-3 flex items-center gap-2 border-t border-orange-100">
+          <a href="{% url 'dashboard:social_edit' post.id %}" class="rounded-lg bg-orange-50 px-3 py-1 text-xs font-bold text-hjs-orange hover:bg-orange-100">Edit</a>
+          <form method="post" action="{% url 'dashboard:social_delete' post.id %}" onsubmit="return confirm('Hapus konten medsos ini?');">
+            {% csrf_token %}
+            <button type="submit" class="rounded-lg bg-red-50 px-3 py-1 text-xs font-bold text-red-600 hover:bg-red-100">Hapus</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-span-full hjs-card p-10 text-center text-sm text-hjs-muted">Belum ada konten showcase medsos.</div>
+  {% endfor %}
+</div>
+{% endblock %}

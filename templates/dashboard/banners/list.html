@@ -1,0 +1,48 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}Manajemen Hero Banner{% endblock %}
+{% block page_heading %}Manajemen Hero Banner Slider{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between gap-4">
+  <p class="text-sm text-hjs-muted">Kelola slide promo utama pada halaman depan (misal: Khusus Paket Grosir &amp; Koleksi Diskon s/d 70%).</p>
+  <a href="{% url 'dashboard:banner_create' %}" class="btn-hjs-primary shrink-0">+ Tambah Banner</a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+  {% for banner in banners %}
+    <div class="hjs-card overflow-hidden flex flex-col">
+      <div class="relative h-44 bg-hjs-slate">
+        {% if banner.image %}
+          <img src="{{ banner.image.url }}" alt="{{ banner.title }}" class="h-full w-full object-cover opacity-80">
+        {% endif %}
+        <div class="absolute top-3 left-3 flex items-center gap-2">
+          <span class="rounded-full bg-hjs-gold px-2.5 py-0.5 text-[10px] font-extrabold text-hjs-slate">Urutan #{{ banner.order }}</span>
+          {% if banner.is_active %}
+            <span class="rounded-full bg-emerald-500 px-2.5 py-0.5 text-[10px] font-bold text-white">Aktif</span>
+          {% else %}
+            <span class="rounded-full bg-gray-600 px-2.5 py-0.5 text-[10px] font-bold text-white">Nonaktif</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="p-5 flex-1 flex flex-col space-y-2">
+        {% if banner.badge_text %}
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-hjs-orange">{{ banner.badge_text }}</span>
+        {% endif %}
+        <h3 class="text-base font-extrabold text-hjs-slate">{{ banner.title }}</h3>
+        <p class="text-xs text-hjs-muted line-clamp-2">{{ banner.subtitle }}</p>
+        <p class="text-xs text-hjs-slate pt-1">CTA: <strong>{{ banner.cta_text }}</strong> → <code class="text-[11px] bg-orange-50 px-1.5 py-0.5 rounded">{{ banner.cta_url }}</code></p>
+        <div class="pt-3 mt-auto flex items-center gap-2 border-t border-orange-100">
+          <a href="{% url 'dashboard:banner_edit' banner.id %}" class="rounded-lg bg-orange-50 px-3.5 py-1.5 text-xs font-bold text-hjs-orange hover:bg-orange-100">Edit</a>
+          <form method="post" action="{% url 'dashboard:banner_delete' banner.id %}" onsubmit="return confirm('Hapus banner ini?');">
+            {% csrf_token %}
+            <button type="submit" class="rounded-lg bg-red-50 px-3.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100">Hapus</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-span-full hjs-card p-10 text-center text-sm text-hjs-muted">Belum ada hero banner.</div>
+  {% endfor %}
+</div>
+{% endblock %}

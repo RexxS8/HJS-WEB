@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-white text-hjs-slate antialiased selection:bg-hjs-gold-soft selection:text-hjs-orange;
+  }
+}
+
+@layer components {
+  .btn-hjs-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-hjs-orange px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-hjs-orange-hover hover:shadow-md focus:outline-none focus:ring-2 focus:ring-hjs-orange/40 active:scale-[0.99];
+  }
+  .btn-hjs-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-orange-200 bg-hjs-cream px-5 py-2.5 text-sm font-semibold text-hjs-orange transition-all duration-200 hover:border-hjs-orange hover:bg-hjs-gold-soft/60 focus:outline-none focus:ring-2 focus:ring-hjs-orange/30;
+  }
+  .hjs-input {
+    @apply block w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-hjs-slate placeholder-gray-400 shadow-sm transition focus:border-hjs-orange focus:outline-none focus:ring-2 focus:ring-hjs-orange/20;
+  }
+  .hjs-card {
+    @apply rounded-2xl border border-orange-100/80 bg-white shadow-card transition-all duration-200;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+[x-cloak] {
+  display: none !important;
+}

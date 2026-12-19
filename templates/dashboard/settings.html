@@ -1,0 +1,148 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load static %}
+
+{% block title %}Pengaturan Toko &amp; Tracking{% endblock %}
+{% block page_heading %}Pengaturan Toko, WhatsApp &amp; Pixel Tracking{% endblock %}
+
+{% block content %}
+<form
+  method="post"
+  enctype="multipart/form-data"
+  class="max-w-5xl space-y-6"
+  x-data="{ logoPreview: '{% if site.logo %}{{ site.logo.url|escapejs }}{% else %}{% static 'img/hjs-logo.jpeg' %}{% endif %}' }"
+>
+  {% csrf_token %}
+
+  {% if form.errors %}
+    <div class="rounded-2xl bg-red-50 border border-red-200 p-4 text-xs text-red-700">{{ form.errors }}</div>
+  {% endif %}
+
+  <!-- 1. Identitas Toko & Logo -->
+  <div class="hjs-card p-6 space-y-5">
+    <h2 class="text-base font-extrabold text-hjs-slate border-b border-orange-100 pb-3">1. Identitas &amp; Branding Toko</h2>
+
+    <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+      <div class="h-24 w-24 rounded-full overflow-hidden border-2 border-hjs-gold bg-white shadow shrink-0">
+        <img :src="logoPreview" alt="Logo HJS" class="h-full w-full object-cover">
+      </div>
+      <div class="flex-1 space-y-1.5">
+        <label class="block text-xs font-bold text-hjs-slate">{{ form.logo.label }}</label>
+        <input
+          type="file"
+          name="logo"
+          accept="image/*"
+          @change="if ($event.target.files[0]) logoPreview = URL.createObjectURL($event.target.files[0])"
+          class="block w-full text-xs text-gray-600 file:mr-3 file:rounded-xl file:border-0 file:bg-orange-50 file:px-3.5 file:py-2 file:text-xs file:font-bold file:text-hjs-orange"
+        >
+        <p class="text-[11px] text-hjs-muted">Logo tampil di navbar, footer, favicon, dan halaman login dashboard.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.store_name.label }}</label>
+        {{ form.store_name }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.tagline.label }}</label>
+        {{ form.tagline }}
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.about_text.label }}</label>
+      {{ form.about_text }}
+    </div>
+  </div>
+
+  <!-- 2. WhatsApp & Jam Operasional -->
+  <div class="hjs-card p-6 space-y-5">
+    <h2 class="text-base font-extrabold text-hjs-slate border-b border-orange-100 pb-3">2. WhatsApp Admin &amp; Jam Operasional</h2>
+
+    <div>
+      <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.whatsapp_number.label }}</label>
+      {{ form.whatsapp_number }}
+      <p class="mt-1 text-[11px] text-hjs-muted">Contoh: <code>6281234567890</code> (otomatis dinormalisasi jika diawali 08...).</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.wa_default_message_retail.label }}</label>
+        {{ form.wa_default_message_retail }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.wa_default_message_wholesale.label }}</label>
+        {{ form.wa_default_message_wholesale }}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.operational_hours_weekday.label }}</label>
+        {{ form.operational_hours_weekday }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.operational_hours_holiday.label }}</label>
+        {{ form.operational_hours_holiday }}
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Tautan Resmi Marketplace & Media Sosial -->
+  <div class="hjs-card p-6 space-y-4">
+    <h2 class="text-base font-extrabold text-hjs-slate border-b border-orange-100 pb-3">3. Tautan Resmi Marketplace &amp; Media Sosial</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-bold text-mp-shopee mb-1.5">{{ form.shopee_store_url.label }}</label>
+        {{ form.shopee_store_url }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-mp-tokopedia mb-1.5">{{ form.tokopedia_store_url.label }}</label>
+        {{ form.tokopedia_store_url }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-mp-tiktok mb-1.5">{{ form.tiktok_shop_url.label }}</label>
+        {{ form.tiktok_shop_url }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-pink-600 mb-1.5">{{ form.instagram_url.label }}</label>
+        {{ form.instagram_url }}
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.tiktok_social_url.label }}</label>
+        {{ form.tiktok_social_url }}
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Tracking Pixels -->
+  <div class="hjs-card p-6 space-y-4">
+    <div class="border-b border-orange-100 pb-3">
+      <h2 class="text-base font-extrabold text-hjs-slate">4. Kode Tracking &amp; Pixel Iklan (Opsional)</h2>
+      <p class="text-xs text-hjs-muted mt-0.5">Jika diisi, script tracking otomatis terpasang di <code>&lt;head&gt;</code> dan memicu event saat pengunjung mengklik tombol beli / WA.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.ga4_measurement_id.label }}</label>
+        {{ form.ga4_measurement_id }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.meta_pixel_id.label }}</label>
+        {{ form.meta_pixel_id }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.tiktok_pixel_id.label }}</label>
+        {{ form.tiktok_pixel_id }}
+      </div>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-end gap-3">
+    <button type="submit" class="btn-hjs-primary px-8 py-3.5 text-sm font-extrabold shadow-md">
+      Simpan Semua Pengaturan
+    </button>
+  </div>
+</form>
+{% endblock %}

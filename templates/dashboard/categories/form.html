@@ -1,0 +1,69 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}{% if is_edit %}Edit Kategori{% else %}Tambah Kategori{% endif %}{% endblock %}
+{% block page_heading %}{% if is_edit %}Edit Kategori: {{ category.name }}{% else %}Tambah Kategori Baru{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl space-y-4">
+  <a href="{% url 'dashboard:category_list' %}" class="text-xs font-bold text-hjs-muted hover:text-hjs-orange">← Kembali ke Daftar Kategori</a>
+
+  <form
+    method="post"
+    enctype="multipart/form-data"
+    class="hjs-card p-6 space-y-5"
+    x-data="{ preview: '{% if is_edit and category.thumbnail %}{{ category.thumbnail.url|escapejs }}{% endif %}' }"
+  >
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">{{ form.errors }}</div>
+    {% endif %}
+
+    <div>
+      <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.name.label }} *</label>
+      {{ form.name }}
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.slug.label }}</label>
+        {{ form.slug }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.order.label }}</label>
+        {{ form.order }}
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.thumbnail.label }}</label>
+      <div class="flex items-center gap-4">
+        <div class="h-20 w-20 rounded-xl overflow-hidden bg-hjs-cream border border-orange-100 shrink-0 flex items-center justify-center">
+          <template x-if="preview">
+            <img :src="preview" alt="Preview" class="h-full w-full object-cover">
+          </template>
+          <template x-if="!preview">
+            <span class="text-[11px] text-hjs-muted">1:1</span>
+          </template>
+        </div>
+        <input
+          type="file"
+          name="thumbnail"
+          accept="image/*"
+          @change="if ($event.target.files[0]) preview = URL.createObjectURL($event.target.files[0])"
+          class="block w-full text-xs text-gray-600 file:mr-3 file:rounded-xl file:border-0 file:bg-orange-50 file:px-3.5 file:py-2 file:text-xs file:font-bold file:text-hjs-orange"
+        >
+      </div>
+    </div>
+
+    <label class="flex items-center gap-2.5 cursor-pointer">
+      {{ form.is_active }}
+      <span class="text-sm font-semibold text-hjs-slate">Kategori Aktif</span>
+    </label>
+
+    <div class="pt-2 flex items-center gap-3">
+      <button type="submit" class="btn-hjs-primary">Simpan Kategori</button>
+      <a href="{% url 'dashboard:category_list' %}" class="btn-hjs-secondary">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

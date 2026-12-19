@@ -1,0 +1,75 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}{% if is_edit %}Edit Konten Medsos{% else %}Tambah Konten Medsos{% endif %}{% endblock %}
+{% block page_heading %}{% if is_edit %}Edit Konten Medsos{% else %}Tambah Konten Medsos{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl space-y-4">
+  <a href="{% url 'dashboard:social_list' %}" class="text-xs font-bold text-hjs-muted hover:text-hjs-orange">← Kembali ke Showcase Medsos</a>
+
+  <form
+    method="post"
+    enctype="multipart/form-data"
+    class="hjs-card p-6 space-y-5"
+    x-data="{ preview: '{% if is_edit and post.thumbnail %}{{ post.thumbnail.url|escapejs }}{% endif %}' }"
+  >
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">{{ form.errors }}</div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.platform.label }} *</label>
+        {{ form.platform }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.order.label }}</label>
+        {{ form.order }}
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.title.label }} *</label>
+      {{ form.title }}
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.post_url.label }} *</label>
+      {{ form.post_url }}
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.thumbnail.label }} {% if not is_edit %}*{% endif %}</label>
+      <div class="flex items-center gap-4">
+        <div class="h-24 w-20 rounded-xl overflow-hidden bg-hjs-cream border border-orange-100 shrink-0 flex items-center justify-center">
+          <template x-if="preview">
+            <img :src="preview" alt="Preview" class="h-full w-full object-cover">
+          </template>
+          <template x-if="!preview">
+            <span class="text-[11px] text-hjs-muted">3:4</span>
+          </template>
+        </div>
+        <input
+          type="file"
+          name="thumbnail"
+          accept="image/*"
+          {% if not is_edit %}required{% endif %}
+          @change="if ($event.target.files[0]) preview = URL.createObjectURL($event.target.files[0])"
+          class="block w-full text-xs text-gray-600 file:mr-3 file:rounded-xl file:border-0 file:bg-orange-50 file:px-3.5 file:py-2 file:text-xs file:font-bold file:text-hjs-orange"
+        >
+      </div>
+    </div>
+
+    <label class="flex items-center gap-2.5 cursor-pointer">
+      {{ form.is_active }}
+      <span class="text-sm font-semibold text-hjs-slate">Tampilkan di Halaman Depan</span>
+    </label>
+
+    <div class="pt-2 flex items-center gap-3">
+      <button type="submit" class="btn-hjs-primary">Simpan Konten</button>
+      <a href="{% url 'dashboard:social_list' %}" class="btn-hjs-secondary">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

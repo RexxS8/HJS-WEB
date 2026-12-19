@@ -1,0 +1,80 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}{% if is_edit %}Edit Banner{% else %}Tambah Banner{% endif %}{% endblock %}
+{% block page_heading %}{% if is_edit %}Edit Hero Banner{% else %}Tambah Hero Banner Baru{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl space-y-4">
+  <a href="{% url 'dashboard:banner_list' %}" class="text-xs font-bold text-hjs-muted hover:text-hjs-orange">← Kembali ke Daftar Banner</a>
+
+  <form
+    method="post"
+    enctype="multipart/form-data"
+    class="hjs-card p-6 space-y-5"
+    x-data="{ preview: '{% if is_edit and banner.image %}{{ banner.image.url|escapejs }}{% endif %}' }"
+  >
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">{{ form.errors }}</div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="sm:col-span-2">
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.badge_text.label }}</label>
+        {{ form.badge_text }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.order.label }}</label>
+        {{ form.order }}
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.title.label }} *</label>
+      {{ form.title }}
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.subtitle.label }}</label>
+      {{ form.subtitle }}
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.cta_text.label }}</label>
+        {{ form.cta_text }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.cta_url.label }}</label>
+        {{ form.cta_url }}
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.image.label }} {% if not is_edit %}*{% endif %}</label>
+      <div x-show="preview" x-cloak class="mb-3 rounded-2xl overflow-hidden border border-orange-100 h-48 bg-hjs-slate">
+        <img :src="preview" alt="Preview Banner" class="h-full w-full object-cover">
+      </div>
+      <input
+        type="file"
+        name="image"
+        accept="image/*"
+        {% if not is_edit %}required{% endif %}
+        @change="if ($event.target.files[0]) preview = URL.createObjectURL($event.target.files[0])"
+        class="block w-full text-xs text-gray-600 file:mr-3 file:rounded-xl file:border-0 file:bg-orange-50 file:px-3.5 file:py-2 file:text-xs file:font-bold file:text-hjs-orange"
+      >
+      <p class="mt-1 text-[11px] text-hjs-muted">Disarankan gambar landscape (contoh 1600×700 px).</p>
+    </div>
+
+    <label class="flex items-center gap-2.5 cursor-pointer">
+      {{ form.is_active }}
+      <span class="text-sm font-semibold text-hjs-slate">Banner Aktif</span>
+    </label>
+
+    <div class="pt-2 flex items-center gap-3">
+      <button type="submit" class="btn-hjs-primary">Simpan Banner</button>
+      <a href="{% url 'dashboard:banner_list' %}" class="btn-hjs-secondary">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load hjs_tags %}
+
+{% block title %}Paket Grosir &amp; Open Reseller — {{ site_settings.store_name|default:"Heri Jaya Sun (HJS)" }}{% endblock %}
+
+{% block content %}
+<!-- Hero Header -->
+<section class="bg-gradient-to-br from-hjs-cream via-orange-50/60 to-white border-b border-orange-100 py-12 sm:py-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl space-y-4">
+      <span class="inline-flex items-center rounded-full bg-hjs-gold px-3.5 py-1 text-xs font-extrabold text-hjs-slate uppercase tracking-wider">
+        PUSAT GROSIR &amp; OPEN RESELLER HJS
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold text-hjs-slate leading-tight">
+        Belanja Grosir Lebih Hemat &amp; Mulai Bisnis Fashion Wanita Bersama Heri Jaya Sun
+      </h1>
+      <p class="text-base text-hjs-muted leading-relaxed">
+        Kami melayani pembelian eceran, paket grosir serian, hingga kemitraan reseller dengan koleksi baju tidur (sleepwear), daster, piyama, kimono, dan set baju hamil harga langsung pusat grosir.
+      </p>
+      <div class="pt-2 flex flex-wrap gap-3">
+        <a
+          href="{% url 'analytics_go:store' 'whatsapp' %}?type=wholesale"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track-platform="whatsapp"
+          class="inline-flex items-center gap-2 rounded-xl bg-mp-whatsapp hover:bg-mp-whatsapp-hover px-6 py-3.5 text-sm sm:text-base font-extrabold text-white shadow-md transition"
+        >
+          <span>Chat Admin Grosir / Reseller (WA)</span>
+        </a>
+        <a href="{% url 'catalog:product_list' %}" class="btn-hjs-secondary px-6 py-3.5 text-sm sm:text-base">
+          Lihat Semua Katalog
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Benefits Grid -->
+<section class="py-12 sm:py-16 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="hjs-card p-6 space-y-3">
+        <div class="h-12 w-12 rounded-2xl bg-hjs-orange/10 text-hjs-orange flex items-center justify-center font-extrabold text-xl">1</div>
+        <h3 class="text-lg font-extrabold text-hjs-slate">Harga Grosir Tangan Pertama</h3>
+        <p class="text-sm text-hjs-muted leading-relaxed">
+          Margin keuntungan lebih lega untuk reseller online, live streamer TikTok/Shopee, maupun pemilik toko fashion daerah.
+        </p>
+      </div>
+      <div class="hjs-card p-6 space-y-3">
+        <div class="h-12 w-12 rounded-2xl bg-hjs-gold/30 text-hjs-orange flex items-center justify-center font-extrabold text-xl">2</div>
+        <h3 class="text-lg font-extrabold text-hjs-slate">Ukuran Lengkap All Size – Jumbo</h3>
+        <p class="text-sm text-hjs-muted leading-relaxed">
+          Varian ukuran nyaman hingga Jumbo (rekomendasi max BB 75kg) dengan bahan adem yang dicari pembeli setiap hari.
+        </p>
+      </div>
+      <div class="hjs-card p-6 space-y-3">
+        <div class="h-12 w-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-xl">3</div>
+        <h3 class="text-lg font-extrabold text-hjs-slate">Pengiriman Cepat &amp; Aman</h3>
+        <p class="text-sm text-hjs-muted leading-relaxed">
+          Pesanan Senin–Sabtu sebelum jam 15.00 WIB langsung dikirim di hari yang sama. Bisa kirim via ekspedisi cargo untuk partai besar.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Recommended Wholesale Products -->
+{% if wholesale_products %}
+<section class="py-12 sm:py-16 bg-hjs-cream border-y border-orange-100">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-hjs-orange">Rekomendasi Reseller</span>
+        <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-hjs-slate">Produk Favorit Paket Grosir</h2>
+      </div>
+      <a href="{% url 'catalog:product_list' %}?badge=paket_grosir" class="text-sm font-bold text-hjs-orange hover:underline">
+        Lihat Semua Paket Grosir →
+      </a>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+      {% for product in wholesale_products %}
+        {% include "partials/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Operational Hours, Marketplace & FAQ -->
+<section class="py-12 sm:py-16 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
+    <!-- FAQ Accordion -->
+    <div class="lg:col-span-7 space-y-4">
+      <span class="text-xs font-extrabold uppercase tracking-wider text-hjs-orange">Pertanyaan Umum</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-hjs-slate">FAQ Grosir, Reseller &amp; Pengiriman</h2>
+
+      <div class="space-y-3 pt-2" x-data="{ active: 0 }">
+        {% for item in faqs %}
+          <div class="rounded-2xl border border-orange-100 bg-hjs-cream/40 overflow-hidden">
+            <button
+              type="button"
+              @click="active = active === {{ forloop.counter0 }} ? null : {{ forloop.counter0 }}"
+              class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-hjs-slate"
+            >
+              <span>{{ item.q }}</span>
+              <span class="text-hjs-orange text-xl leading-none" x-text="active === {{ forloop.counter0 }} ? '−' : '+'">+</span>
+            </button>
+            <div x-show="active === {{ forloop.counter0 }}" x-cloak x-transition class="px-5 pb-4 text-sm text-hjs-muted leading-relaxed">
+              {{ item.a }}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Store Info Card -->
+    <div class="lg:col-span-5">
+      <div class="hjs-card p-6 sm:p-8 bg-hjs-cream/70 space-y-6">
+        <div>
+          <h3 class="text-xl font-extrabold text-hjs-slate">Jam Operasional &amp; Kontak Resmi</h3>
+          <p class="text-sm text-hjs-muted mt-1">{{ site_settings.store_name|default:"Heri Jaya Sun (HJS)" }}</p>
+        </div>
+
+        <div class="space-y-3 text-sm">
+          <div class="rounded-xl bg-white border border-orange-100 p-4">
+            <p class="font-bold text-emerald-700 mb-1">Hari Kerja &amp; Pengiriman</p>
+            <p class="text-hjs-slate">{{ site_settings.operational_hours_weekday }}</p>
+          </div>
+          <div class="rounded-xl bg-white border border-orange-100 p-4">
+            <p class="font-bold text-amber-700 mb-1">Hari Libur</p>
+            <p class="text-hjs-slate">{{ site_settings.operational_hours_holiday }}</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 pt-2">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-hjs-muted">Checkout Eceran / COD di Toko Resmi:</p>
+          {% if site_settings.shopee_store_url %}
+            <a href="{% url 'analytics_go:store' 'shopee' %}" target="_blank" rel="noopener noreferrer" data-track-platform="shopee" class="w-full inline-flex items-center justify-center rounded-xl bg-mp-shopee hover:bg-mp-shopee-hover py-3 text-sm font-bold text-white transition">
+              Kunjungi Shopee Herijayasun
+            </a>
+          {% endif %}
+          {% if site_settings.tokopedia_store_url %}
+            <a href="{% url 'analytics_go:store' 'tokopedia' %}" target="_blank" rel="noopener noreferrer" data-track-platform="tokopedia" class="w-full inline-flex items-center justify-center rounded-xl bg-mp-tokopedia hover:bg-mp-tokopedia-hover py-3 text-sm font-bold text-white transition">
+              Kunjungi Tokopedia Herijayasun
+            </a>
+          {% endif %}
+          {% if site_settings.tiktok_shop_url %}
+            <a href="{% url 'analytics_go:store' 'tiktok_shop' %}" target="_blank" rel="noopener noreferrer" data-track-platform="tiktok_shop" class="w-full inline-flex items-center justify-center rounded-xl bg-mp-tiktok hover:bg-black py-3 text-sm font-bold text-white transition">
+              Kunjungi TikTok Shop Herijayasun
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

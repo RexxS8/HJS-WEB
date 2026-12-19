@@ -1,0 +1,443 @@
+{% load static hjs_tags %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ site_settings.store_name|default:"Heri Jaya Sun (HJS)" }} — {{ site_settings.tagline|default:"Pusat Grosir & Eceran Fashion Wanita & Baju Tidur Termurah" }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ site_settings.about_text|default:'Pusat grosir & eceran baju tidur, piyama, daster, kimono, dan fashion wanita termurah. Tersedia All Size hingga Jumbo max BB 75kg.'|truncatechars:160 }}{% endblock %}">
+  <meta name="theme-color" content="#E06319">
+
+  {% if site_settings and site_settings.logo %}
+    <link rel="icon" href="{{ site_settings.logo.url }}">
+  {% else %}
+    <link rel="icon" href="{% static 'img/hjs-logo.jpeg' %}">
+  {% endif %}
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS (Compiled output.css or automatic CDN fallback in dev) -->
+  {% if has_compiled_css %}
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+  {% else %}
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              hjs: {
+                orange: "#E06319",
+                "orange-hover": "#C25110",
+                gold: "#F2B705",
+                "gold-soft": "#FEF3C7",
+                cream: "#FFFBF5",
+                slate: "#1F2937",
+                muted: "#6B7280",
+              },
+              mp: {
+                shopee: "#EE4D2D",
+                "shopee-hover": "#D93D1F",
+                tokopedia: "#03AC0E",
+                "tokopedia-hover": "#02910C",
+                tiktok: "#111827",
+                "tiktok-accent": "#FE2C55",
+                whatsapp: "#25D366",
+                "whatsapp-hover": "#1EBE5D",
+              },
+            },
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      [x-cloak] { display: none !important; }
+      .btn-hjs-primary {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        border-radius: 0.75rem; background-color: #E06319; padding: 0.625rem 1.25rem;
+        font-size: 0.875rem; font-weight: 600; color: #fff; transition: all 0.2s;
+      }
+      .btn-hjs-primary:hover { background-color: #C25110; }
+      .btn-hjs-secondary {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        border-radius: 0.75rem; border: 1px solid #fed7aa; background-color: #FFFBF5;
+        padding: 0.625rem 1.25rem; font-size: 0.875rem; font-weight: 600; color: #E06319;
+      }
+      .hjs-input {
+        display: block; width: 100%; border-radius: 0.75rem; border: 1px solid #e5e7eb;
+        background: #fff; padding: 0.625rem 0.875rem; font-size: 0.875rem; color: #1F2937;
+      }
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+  {% endif %}
+
+  <!-- Alpine.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+
+  <!-- Optional Marketing & Analytics Pixels (Configured via /dashboard/settings/) -->
+  {% if site_settings and site_settings.ga4_measurement_id %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ site_settings.ga4_measurement_id }}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', '{{ site_settings.ga4_measurement_id|escapejs }}');
+    </script>
+  {% endif %}
+
+  {% if site_settings and site_settings.meta_pixel_id %}
+    <script>
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+      n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+      document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '{{ site_settings.meta_pixel_id|escapejs }}');
+      fbq('track', 'PageView');
+    </script>
+  {% endif %}
+
+  {% if site_settings and site_settings.tiktok_pixel_id %}
+    <script>
+      !function (w, d, t) {
+        w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];
+        ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};
+        for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);
+        ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};
+        ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=i;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]=n||{};var o=document.createElement("script");o.type="text/javascript";o.async=!0;o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};
+        ttq.load('{{ site_settings.tiktok_pixel_id|escapejs }}');
+        ttq.page();
+      }(window, document, 'ttq');
+    </script>
+  {% endif %}
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col bg-white text-hjs-slate font-sans" x-data="{ mobileMenuOpen: false, mobileSearchOpen: false }">
+
+  <!-- Top Announcement Strip -->
+  <div class="bg-hjs-slate text-white text-xs">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center rounded-full bg-hjs-gold px-2 py-0.5 text-[10px] font-bold text-hjs-slate">INFO</span>
+        <span class="truncate">{{ site_settings.operational_hours_weekday|default:"Senin - Sabtu: Pesanan sebelum jam 15.00 WIB dikirim di hari yang sama." }}</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-4 text-gray-300">
+        <a href="{% url 'core:wholesale' %}" class="hover:text-hjs-gold transition">Open Reseller &amp; Paket Grosir</a>
+        {% if request.user.is_staff %}
+          <a href="{% url 'dashboard:overview' %}" class="text-hjs-gold font-semibold hover:underline">Dashboard Admin</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Navbar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-orange-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex h-16 md:h-20 items-center justify-between gap-3">
+        <!-- Brand Logo -->
+        <a href="{% url 'core:home' %}" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="h-11 w-11 md:h-12 md:w-12 rounded-full overflow-hidden border-2 border-hjs-gold/70 bg-white shadow-sm shrink-0">
+            {% if site_settings and site_settings.logo %}
+              <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.store_name }}" class="h-full w-full object-cover">
+            {% else %}
+              <img src="{% static 'img/hjs-logo.jpeg' %}" alt="Heri Jaya Sun (HJS)" class="h-full w-full object-cover">
+            {% endif %}
+          </div>
+          <div class="leading-tight">
+            <span class="block text-base md:text-lg font-extrabold tracking-tight text-hjs-slate group-hover:text-hjs-orange transition">
+              {{ site_settings.store_name|default:"Heri Jaya Sun (HJS)" }}
+            </span>
+            <span class="hidden sm:block text-[11px] font-medium text-hjs-muted">
+              Grosir &amp; Eceran Sleepwear Termurah
+            </span>
+          </div>
+        </a>
+
+        <!-- Quick Search Bar (Desktop) -->
+        <form action="{% url 'catalog:product_list' %}" method="get" class="hidden lg:flex flex-1 max-w-md mx-4">
+          <div class="relative w-full">
+            <input
+              type="text"
+              name="q"
+              value="{{ request.GET.q|default:'' }}"
+              placeholder="Cari piyama, daster, jumbo embos..."
+              class="w-full rounded-full border border-orange-200 bg-hjs-cream/70 pl-4 pr-11 py-2 text-sm text-hjs-slate placeholder-gray-400 focus:border-hjs-orange focus:bg-white focus:outline-none focus:ring-2 focus:ring-hjs-orange/20 transition"
+            >
+            <button type="submit" aria-label="Cari produk" class="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-hjs-orange text-white flex items-center justify-center hover:bg-hjs-orange-hover transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m0 0A7.5 7.5 0 1 0 6.3 6.3a7.5 7.5 0 0 0 10.35 10.35Z"/></svg>
+            </button>
+          </div>
+        </form>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+          <!-- Category Dropdown -->
+          <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+            <button
+              type="button"
+              @click="open = !open"
+              class="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-semibold text-hjs-slate hover:bg-hjs-cream hover:text-hjs-orange transition"
+            >
+              <span>Kategori</span>
+              <svg class="w-4 h-4 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+            </button>
+            <div
+              x-show="open"
+              x-cloak
+              x-transition
+              class="absolute left-0 mt-1 w-56 rounded-2xl bg-white border border-orange-100 shadow-xl py-2 z-50"
+            >
+              <a href="{% url 'catalog:product_list' %}" class="block px-4 py-2 text-sm font-semibold text-hjs-orange hover:bg-hjs-cream">
+                Semua Produk
+              </a>
+              <div class="my-1 border-t border-orange-50"></div>
+              {% for cat in nav_categories %}
+                <a href="{{ cat.get_absolute_url }}" class="block px-4 py-2 text-sm text-hjs-slate hover:bg-hjs-cream hover:text-hjs-orange transition">
+                  {{ cat.name }}
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+
+          <a href="{% url 'catalog:product_list' %}" class="rounded-xl px-3 py-2 text-sm font-semibold text-hjs-slate hover:bg-hjs-cream hover:text-hjs-orange transition">
+            Katalog
+          </a>
+
+          <a href="{% url 'core:wholesale' %}" class="rounded-xl px-3 py-2 text-sm font-semibold text-hjs-slate hover:bg-hjs-cream hover:text-hjs-orange transition flex items-center gap-1.5">
+            <span>Paket Grosir</span>
+            <span class="rounded-full bg-hjs-gold-soft px-2 py-0.5 text-[10px] font-bold text-hjs-orange">RESELLER</span>
+          </a>
+
+          <a
+            href="{% url 'analytics_go:store' 'whatsapp' %}"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track-platform="whatsapp"
+            class="ml-1 inline-flex items-center gap-2 rounded-full bg-mp-whatsapp hover:bg-mp-whatsapp-hover px-4 py-2 text-sm font-bold text-white shadow-sm transition"
+          >
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.03 2C6.51 2 2.02 6.49 2.02 12c0 1.77.46 3.49 1.34 5.01L2 22l5.13-1.34A9.96 9.96 0 0 0 12.03 22c5.52 0 10-4.49 10-10s-4.48-10-10-10zm5.82 14.17c-.24.69-1.41 1.31-1.96 1.4-.5.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.3-5.06-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.47.27-.29.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.37 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.72-.17 1.41z"/></svg>
+            <span>Chat WA</span>
+          </a>
+        </nav>
+
+        <!-- Mobile Right Controls -->
+        <div class="flex md:hidden items-center gap-2">
+          <button
+            type="button"
+            @click="mobileSearchOpen = !mobileSearchOpen; mobileMenuOpen = false"
+            aria-label="Buka pencarian"
+            class="h-10 w-10 rounded-xl border border-orange-100 bg-hjs-cream text-hjs-slate flex items-center justify-center"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m0 0A7.5 7.5 0 1 0 6.3 6.3a7.5 7.5 0 0 0 10.35 10.35Z"/></svg>
+          </button>
+          <a
+            href="{% url 'analytics_go:store' 'whatsapp' %}"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track-platform="whatsapp"
+            aria-label="Chat WhatsApp"
+            class="h-10 w-10 rounded-xl bg-mp-whatsapp text-white flex items-center justify-center shadow-sm"
+          >
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.03 2C6.51 2 2.02 6.49 2.02 12c0 1.77.46 3.49 1.34 5.01L2 22l5.13-1.34A9.96 9.96 0 0 0 12.03 22c5.52 0 10-4.49 10-10s-4.48-10-10-10zm5.82 14.17c-.24.69-1.41 1.31-1.96 1.4-.5.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.3-5.06-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.47.27-.29.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.37 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.72-.17 1.41z"/></svg>
+          </a>
+          <button
+            type="button"
+            @click="mobileMenuOpen = !mobileMenuOpen; mobileSearchOpen = false"
+            aria-label="Menu navigasi"
+            class="h-10 w-10 rounded-xl border border-orange-100 bg-white text-hjs-slate flex items-center justify-center"
+          >
+            <svg x-show="!mobileMenuOpen" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+            <svg x-show="mobileMenuOpen" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Search Drawer -->
+      <div x-show="mobileSearchOpen" x-cloak x-transition class="md:hidden pb-3">
+        <form action="{% url 'catalog:product_list' %}" method="get" class="flex gap-2">
+          <input
+            type="text"
+            name="q"
+            value="{{ request.GET.q|default:'' }}"
+            placeholder="Cari piyama, daster, setelan jumbo..."
+            class="hjs-input flex-1"
+          >
+          <button type="submit" class="btn-hjs-primary px-4">Cari</button>
+        </form>
+      </div>
+
+      <!-- Mobile Menu Drawer -->
+      <div x-show="mobileMenuOpen" x-cloak x-transition class="md:hidden border-t border-orange-100 py-4 space-y-3">
+        <div class="flex flex-col space-y-1">
+          <a href="{% url 'core:home' %}" class="rounded-xl px-3 py-2 text-sm font-semibold text-hjs-slate hover:bg-hjs-cream">Beranda</a>
+          <a href="{% url 'catalog:product_list' %}" class="rounded-xl px-3 py-2 text-sm font-semibold text-hjs-slate hover:bg-hjs-cream">Semua Produk</a>
+          <a href="{% url 'core:wholesale' %}" class="rounded-xl px-3 py-2 text-sm font-semibold text-hjs-orange bg-hjs-cream">Paket Grosir &amp; Open Reseller</a>
+        </div>
+        {% if nav_categories %}
+          <div class="pt-2 border-t border-orange-100">
+            <p class="px-3 text-xs font-bold uppercase tracking-wider text-hjs-muted mb-2">Kategori Populer</p>
+            <div class="grid grid-cols-2 gap-1.5 px-1">
+              {% for cat in nav_categories %}
+                <a href="{{ cat.get_absolute_url }}" class="rounded-lg bg-hjs-cream/70 px-3 py-2 text-xs font-semibold text-hjs-slate hover:text-hjs-orange">
+                  {{ cat.name }}
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+        <div class="pt-2 border-t border-orange-100 flex flex-col gap-2">
+          <a href="{% url 'analytics_go:store' 'whatsapp' %}?type=wholesale" target="_blank" rel="noopener noreferrer" data-track-platform="whatsapp" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-mp-whatsapp py-2.5 text-sm font-bold text-white">
+            Chat Admin Grosir / Reseller
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Flash Messages -->
+  {% if messages %}
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4 space-y-2">
+      {% for message in messages %}
+        <div class="rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between
+          {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-700
+          {% elif message.tags == 'warning' %}bg-amber-50 border-amber-200 text-amber-800
+          {% else %}bg-emerald-50 border-emerald-200 text-emerald-800{% endif %}">
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Main Content -->
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-hjs-slate text-gray-200 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        <!-- Brand & About -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="h-12 w-12 rounded-full overflow-hidden border-2 border-hjs-gold bg-white shrink-0">
+              {% if site_settings and site_settings.logo %}
+                <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.store_name }}" class="h-full w-full object-cover">
+              {% else %}
+                <img src="{% static 'img/hjs-logo.jpeg' %}" alt="Heri Jaya Sun (HJS)" class="h-full w-full object-cover">
+              {% endif %}
+            </div>
+            <div>
+              <h3 class="text-lg font-extrabold text-white">{{ site_settings.store_name|default:"Heri Jaya Sun (HJS)" }}</h3>
+              <p class="text-xs text-hjs-gold font-semibold">Herijayasun Official Shop</p>
+            </div>
+          </div>
+          <p class="text-sm text-gray-300 leading-relaxed">
+            {{ site_settings.about_text|default:"Pusat grosir & eceran fashion wanita dan baju tidur (sleepwear) termurah. Tersedia ukuran All Size hingga Jumbo (max BB 75kg)."|truncatechars:220 }}
+          </p>
+          <div class="flex items-center gap-2.5 pt-1">
+            {% if site_settings.instagram_url %}
+              <a href="{% url 'analytics_go:store' 'instagram' %}" target="_blank" rel="noopener noreferrer" data-track-platform="instagram" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-hjs-orange px-3.5 py-2 text-xs font-semibold text-white transition">
+                <span>Instagram</span>
+              </a>
+            {% endif %}
+            {% if site_settings.tiktok_social_url %}
+              <a href="{% url 'analytics_go:store' 'tiktok_social' %}" target="_blank" rel="noopener noreferrer" data-track-platform="tiktok_social" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-mp-tiktok-accent px-3.5 py-2 text-xs font-semibold text-white transition">
+                <span>TikTok</span>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Operational Hours -->
+        <div class="space-y-3">
+          <h4 class="text-sm font-bold uppercase tracking-wider text-hjs-gold">Jam Operasional &amp; Pengiriman</h4>
+          <div class="rounded-xl bg-white/5 border border-white/10 p-4 space-y-3 text-sm">
+            <div class="flex items-start gap-2.5">
+              <span class="mt-0.5 text-emerald-400">●</span>
+              <p class="text-gray-200 leading-snug">{{ site_settings.operational_hours_weekday|default:"Senin - Sabtu: Pesanan sebelum jam 15.00 WIB dikirim di hari yang sama." }}</p>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="mt-0.5 text-amber-400">●</span>
+              <p class="text-gray-300 leading-snug">{{ site_settings.operational_hours_holiday|default:"Minggu & Tanggal Merah: Toko libur (tidak ada pengiriman, pesanan tetap diterima dan diproses pada hari kerja berikutnya)." }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="space-y-3">
+          <h4 class="text-sm font-bold uppercase tracking-wider text-hjs-gold">Navigasi Katalog</h4>
+          <ul class="space-y-2 text-sm text-gray-300">
+            <li><a href="{% url 'catalog:product_list' %}" class="hover:text-hjs-gold transition">Semua Produk</a></li>
+            <li><a href="{% url 'core:wholesale' %}" class="hover:text-hjs-gold transition">Paket Grosir &amp; Open Reseller</a></li>
+            {% for cat in nav_categories|slice:":5" %}
+              <li><a href="{{ cat.get_absolute_url }}" class="hover:text-hjs-gold transition">{{ cat.name }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <!-- Official Marketplaces -->
+        <div class="space-y-3">
+          <h4 class="text-sm font-bold uppercase tracking-wider text-hjs-gold">Belanja di Toko Resmi Kami</h4>
+          <p class="text-xs text-gray-300">Tersedia gratis ongkir &amp; pembayaran COD di seluruh marketplace resmi Heri Jaya Sun:</p>
+          <div class="flex flex-col gap-2.5 pt-1">
+            {% if site_settings.shopee_store_url %}
+              <a href="{% url 'analytics_go:store' 'shopee' %}" target="_blank" rel="noopener noreferrer" data-track-platform="shopee" class="w-full inline-flex items-center justify-between rounded-xl bg-mp-shopee hover:bg-mp-shopee-hover px-4 py-2.5 text-sm font-bold text-white shadow-sm transition">
+                <span>Shopee Official Store</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            {% endif %}
+            {% if site_settings.tokopedia_store_url %}
+              <a href="{% url 'analytics_go:store' 'tokopedia' %}" target="_blank" rel="noopener noreferrer" data-track-platform="tokopedia" class="w-full inline-flex items-center justify-between rounded-xl bg-mp-tokopedia hover:bg-mp-tokopedia-hover px-4 py-2.5 text-sm font-bold text-white shadow-sm transition">
+                <span>Tokopedia Store</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            {% endif %}
+            {% if site_settings.tiktok_shop_url %}
+              <a href="{% url 'analytics_go:store' 'tiktok_shop' %}" target="_blank" rel="noopener noreferrer" data-track-platform="tiktok_shop" class="w-full inline-flex items-center justify-between rounded-xl bg-black border border-white/20 hover:border-mp-tiktok-accent px-4 py-2.5 text-sm font-bold text-white shadow-sm transition">
+                <span class="flex items-center gap-2">
+                  <span class="h-2 w-2 rounded-full bg-mp-tiktok-accent"></span>
+                  TikTok Shop Mall
+                </span>
+                <span aria-hidden="true">→</span>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-400">
+        <p>&copy; {% now "Y" %} {{ site_settings.store_name|default:"Heri Jaya Sun (HJS)" }}. Seluruh hak cipta dilindungi.</p>
+        <div class="flex items-center gap-4">
+          <span>Eceran • Grosir • Open Reseller</span>
+          <a href="{% url 'dashboard:login' %}" class="hover:text-hjs-gold transition">Admin Login</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Button -->
+  <a
+    href="{% url 'analytics_go:store' 'whatsapp' %}"
+    target="_blank"
+    rel="noopener noreferrer"
+    data-track-platform="whatsapp"
+    aria-label="Chat WhatsApp Admin Heri Jaya Sun"
+    class="fixed bottom-5 right-5 z-40 group inline-flex items-center gap-2.5 rounded-full bg-mp-whatsapp hover:bg-mp-whatsapp-hover text-white px-4 py-3 shadow-xl hover:shadow-2xl transition-all duration-200 hover:-translate-y-0.5"
+  >
+    <svg class="w-6 h-6 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12.03 2C6.51 2 2.02 6.49 2.02 12c0 1.77.46 3.49 1.34 5.01L2 22l5.13-1.34A9.96 9.96 0 0 0 12.03 22c5.52 0 10-4.49 10-10s-4.48-10-10-10zm5.82 14.17c-.24.69-1.41 1.31-1.96 1.4-.5.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.3-5.06-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.47.27-.29.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.37 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.72-.17 1.41z"/></svg>
+    <span class="hidden sm:inline text-sm font-bold pr-1">Chat WA Admin</span>
+  </a>
+
+  <script src="{% static 'js/tracking.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

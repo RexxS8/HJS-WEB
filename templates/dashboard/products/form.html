@@ -1,0 +1,271 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load hjs_tags %}
+
+{% block title %}{% if is_edit %}Edit Produk{% else %}Tambah Produk{% endif %}{% endblock %}
+{% block page_heading %}{% if is_edit %}Edit Produk: {{ product.name }}{% else %}Tambah Produk Baru{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl">
+  <div class="mb-4">
+    <a href="{% url 'dashboard:product_list' %}" class="text-xs font-bold text-hjs-muted hover:text-hjs-orange">← Kembali ke Daftar Produk</a>
+  </div>
+
+  <form
+    method="post"
+    enctype="multipart/form-data"
+    class="space-y-6"
+    x-data="{
+      price: Number('{{ form.price.value|default:0 }}') || 0,
+      originalPrice: Number('{{ form.original_price.value|default:0 }}') || 0,
+      mainPreview: '{% if is_edit and product.main_image %}{{ product.main_image.url|escapejs }}{% endif %}',
+      galleryPreviews: [],
+      get discountPct() {
+        if (this.originalPrice > this.price && this.price > 0) {
+          return Math.round(((this.originalPrice - this.price) / this.originalPrice) * 100);
+        }
+        return 0;
+      },
+      get savings() {
+        if (this.originalPrice > this.price && this.price > 0) {
+          return this.originalPrice - this.price;
+        }
+        return 0;
+      },
+      formatRp(n) {
+        return 'Rp' + Number(n || 0).toLocaleString('id-ID');
+      },
+      onMainFileChange(e) {
+        const file = e.target.files[0];
+        if (file) {
+          this.mainPreview = URL.createObjectURL(file);
+        }
+      },
+      onGalleryFilesChange(e) {
+        this.galleryPreviews = Array.from(e.target.files).map(f => ({
+          name: f.name,
+          url: URL.createObjectURL(f)
+        }));
+      }
+    }"
+  >
+    {% csrf_token %}
+
+    {% if form.errors %}
+      <div class="rounded-2xl bg-red-50 border border-red-200 p-4 text-xs text-red-700 space-y-1">
+        <p class="font-bold">Mohon periksa kembali input berikut:</p>
+        {{ form.errors }}
+      </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left Column: Info, Pricing & Marketplace URLs -->
+      <div class="lg:col-span-8 space-y-6">
+        <!-- Basic Info -->
+        <div class="hjs-card p-6 space-y-4">
+          <h2 class="text-base font-extrabold text-hjs-slate border-b border-orange-100 pb-3">Informasi Dasar Produk</h2>
+
+          <div>
+            <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.name.label }} *</label>
+            {{ form.name }}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.category.label }} *</label>
+              {{ form.category }}
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.promo_badge.label }}</label>
+              {{ form.promo_badge }}
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.description.label }} *</label>
+            {{ form.description }}
+            <p class="mt-1 text-[11px] text-hjs-muted">Tips: Cantumkan bahan (misal: Katun Embos / Satin Velvet), LD, PB, PC, dan rekomendasi max BB.</p>
+          </div>
+        </div>
+
+        <!-- Pricing & Live Discount Preview -->
+        <div class="hjs-card p-6 space-y-4">
+          <h2 class="text-base font-extrabold text-hjs-slate border-b border-orange-100 pb-3">Harga &amp; Simulasi Diskon Otomatis</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.price.label }} *</label>
+              <input
+                type="number"
+                name="price"
+                x-model.number="price"
+                min="0"
+                step="100"
+                required
+                class="hjs-input"
+                placeholder="42999"
+              >
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-hjs-slate mb-1.5">{{ form.original_price.label }}</label>
+              <input
+                type="number"
+                name="original_price"
+                x-model.number="originalPrice"
+                min="0"
+                step="100"
+                class="hjs-input"
+                placeholder="Opsional, misal 115000"
+              >
+            </div>
+          </div>
+
+          <!-- Live Discount Simulator Box -->
+          <div class="rounded-xl bg-hjs-cream border border-orange-200/80 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-hjs-muted">Preview Tampilan Harga:</p>
+              <div class="mt-1 flex items-baseline gap-2.5">
+                <span class="text-xl font-extrabold text-hjs-orange" x-text="formatRp(price)"></span>
+                <span x-show="discountPct > 0" x-cloak class="text-sm text-gray-400 line-through" x-text="formatRp(originalPrice)"></span>
+              </div>
+            </div>
+            <div x-show="discountPct > 0" x-cloak class="text-right">
+              <span class="inline-flex items-center rounded-full bg-rose-600 px-3 py-1 text-xs font-extrabold text-white">
+                Diskon -<span x-text="discountPct"></span>%
+              </span>
+              <p class="text-[11px] font-semibold text-rose-600 mt-1">Hemat <span x-text="formatRp(savings)"></span></p>
+            </div>
+            <div x-show="discountPct === 0" class="text-xs text-hjs-muted">
+              Isi harga coret lebih tinggi dari harga jual untuk menampilkan diskon %.
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Marketplace URLs -->
+        <div class="hjs-card p-6 space-y-4">
+          <div class="border-b border-orange-100 pb-3">
+            <h2 class="text-base font-extrabold text-hjs-slate">Tautan Marketplace Produk</h2>
+            <p class="text-xs text-hjs-muted mt-0.5">Tempel link produk langsung dari masing-masing toko. Tombol hanya muncul untuk marketplace yang diisi.</p>
+          </div>
+
+          <div class="rounded-xl border-l-4 border-mp-shopee bg-orange-50/40 p-4">
+            <label class="block text-xs font-extrabold text-mp-shopee mb-1.5">Link Shopee Produk</label>
+            {{ form.shopee_url }}
+          </div>
+
+          <div class="rounded-xl border-l-4 border-mp-tokopedia bg-emerald-50/40 p-4">
+            <label class="block text-xs font-extrabold text-mp-tokopedia mb-1.5">Link Tokopedia Produk</label>
+            {{ form.tokopedia_url }}
+          </div>
+
+          <div class="rounded-xl border-l-4 border-mp-tiktok bg-gray-100/70 p-4">
+            <label class="block text-xs font-extrabold text-mp-tiktok mb-1.5">Link TikTok Shop Produk</label>
+            {{ form.tiktok_url }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Media Uploads & Visibility -->
+      <div class="lg:col-span-4 space-y-6">
+        <!-- Main Image -->
+        <div class="hjs-card p-6 space-y-4">
+          <h2 class="text-base font-extrabold text-hjs-slate border-b border-orange-100 pb-3">Foto Utama Produk</h2>
+
+          <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-hjs-cream border border-orange-100 flex items-center justify-center">
+            <template x-if="mainPreview">
+              <img :src="mainPreview" alt="Preview foto utama" class="h-full w-full object-cover">
+            </template>
+            <template x-if="!mainPreview">
+              <span class="text-xs text-hjs-muted px-4 text-center">Pilih foto utama (rasio 4:5 atau 1:1 disarankan)</span>
+            </template>
+          </div>
+
+          <div>
+            <input
+              type="file"
+              name="main_image"
+              accept="image/*"
+              @change="onMainFileChange($event)"
+              {% if not is_edit %}required{% endif %}
+              class="block w-full text-xs text-gray-600 file:mr-3 file:rounded-xl file:border-0 file:bg-orange-50 file:px-3.5 file:py-2 file:text-xs file:font-bold file:text-hjs-orange hover:file:bg-orange-100 cursor-pointer"
+            >
+            <p class="mt-1.5 text-[11px] text-hjs-muted">Format JPG/PNG/WEBP, maks 6MB. Otomatis dioptimasi oleh server.</p>
+          </div>
+        </div>
+
+        <!-- Multi-photo Gallery -->
+        <div class="hjs-card p-6 space-y-4">
+          <h2 class="text-base font-extrabold text-hjs-slate border-b border-orange-100 pb-3">Galeri Multi-Foto</h2>
+
+          {% if is_edit and gallery_images %}
+            <div>
+              <p class="text-xs font-bold text-hjs-muted mb-2">Foto Galeri Saat Ini (centang untuk hapus):</p>
+              <div class="grid grid-cols-3 gap-2">
+                {% for img in gallery_images %}
+                  <label class="relative block aspect-square rounded-xl overflow-hidden border border-orange-100 cursor-pointer group">
+                    <img src="{{ img.image.url }}" alt="Galeri" class="h-full w-full object-cover">
+                    <span class="absolute top-1 right-1 bg-white/90 rounded px-1.5 py-0.5 text-[10px] font-bold text-red-600 flex items-center gap-1">
+                      <input type="checkbox" name="delete_gallery_ids" value="{{ img.id }}" class="rounded text-red-600">
+                      Hapus
+                    </span>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <div>
+            <label class="block text-xs font-bold text-hjs-slate mb-1.5">Tambah Foto Galeri (bisa pilih banyak)</label>
+            <input
+              type="file"
+              name="gallery_images"
+              multiple
+              accept="image/*"
+              @change="onGalleryFilesChange($event)"
+              class="block w-full text-xs text-gray-600 file:mr-3 file:rounded-xl file:border-0 file:bg-orange-50 file:px-3.5 file:py-2 file:text-xs file:font-bold file:text-hjs-orange hover:file:bg-orange-100 cursor-pointer"
+            >
+          </div>
+
+          <div x-show="galleryPreviews.length > 0" x-cloak class="grid grid-cols-3 gap-2">
+            <template x-for="item in galleryPreviews" :key="item.url">
+              <div class="aspect-square rounded-xl overflow-hidden border border-orange-200">
+                <img :src="item.url" :alt="item.name" class="h-full w-full object-cover">
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Visibility Toggles -->
+        <div class="hjs-card p-6 space-y-3">
+          <h2 class="text-base font-extrabold text-hjs-slate border-b border-orange-100 pb-3">Status Publikasi</h2>
+
+          <label class="flex items-center gap-3 cursor-pointer">
+            {{ form.is_active }}
+            <div>
+              <span class="block text-sm font-bold text-hjs-slate">Tampilkan di Katalog</span>
+              <span class="block text-xs text-hjs-muted">Produk terlihat oleh pengunjung publik.</span>
+            </div>
+          </label>
+
+          <label class="flex items-center gap-3 cursor-pointer pt-1">
+            {{ form.is_featured }}
+            <div>
+              <span class="block text-sm font-bold text-hjs-slate">Produk Unggulan (Beranda)</span>
+              <span class="block text-xs text-hjs-muted">Tampil di section Produk Unggulan halaman depan.</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="flex flex-col gap-2.5">
+          <button type="submit" class="w-full btn-hjs-primary py-3.5 text-sm font-extrabold shadow-md">
+            {% if is_edit %}Simpan Perubahan Produk{% else %}Simpan &amp; Terbitkan Produk{% endif %}
+          </button>
+          <a href="{% url 'dashboard:product_list' %}" class="w-full btn-hjs-secondary py-2.5 text-xs">
+            Batal
+          </a>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

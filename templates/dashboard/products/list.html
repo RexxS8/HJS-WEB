@@ -1,0 +1,156 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load hjs_tags %}
+
+{% block title %}Manajemen Produk{% endblock %}
+{% block page_heading %}Manajemen Produk Katalog{% endblock %}
+
+{% block content %}
+<!-- Filters & Add CTA -->
+<div class="hjs-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+  <form method="get" class="flex flex-wrap items-center gap-2.5 flex-1">
+    <input
+      type="text"
+      name="q"
+      value="{{ q }}"
+      placeholder="Cari nama produk..."
+      class="hjs-input sm:w-64"
+    >
+    <select name="category" class="hjs-input sm:w-48">
+      <option value="">Semua Kategori</option>
+      {% for cat in categories %}
+        <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:'s' %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="status" class="hjs-input sm:w-40">
+      <option value="">Semua Status</option>
+      <option value="active" {% if selected_status == "active" %}selected{% endif %}>Aktif</option>
+      <option value="inactive" {% if selected_status == "inactive" %}selected{% endif %}>Nonaktif</option>
+      <option value="featured" {% if selected_status == "featured" %}selected{% endif %}>Unggulan</option>
+    </select>
+    <button type="submit" class="btn-hjs-secondary py-2.5 px-4">Filter</button>
+    {% if q or selected_category or selected_status %}
+      <a href="{% url 'dashboard:product_list' %}" class="text-xs font-bold text-hjs-muted hover:text-hjs-orange px-2">Reset</a>
+    {% endif %}
+  </form>
+
+  <a href="{% url 'dashboard:product_create' %}" class="btn-hjs-primary shrink-0">
+    + Tambah Produk Baru
+  </a>
+</div>
+
+<!-- Product Table -->
+<div class="hjs-card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-orange-100 text-sm">
+      <thead class="bg-hjs-cream text-xs font-bold uppercase text-hjs-muted">
+        <tr>
+          <th class="px-5 py-3.5 text-left">Produk</th>
+          <th class="px-4 py-3.5 text-left">Harga &amp; Diskon</th>
+          <th class="px-4 py-3.5 text-center">Marketplace</th>
+          <th class="px-4 py-3.5 text-center">Aktif</th>
+          <th class="px-4 py-3.5 text-center">Unggulan</th>
+          <th class="px-4 py-3.5 text-center">Klik</th>
+          <th class="px-5 py-3.5 text-right">Aksi</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-orange-50 bg-white">
+        {% for product in products %}
+          <tr class="hover:bg-hjs-cream/40 transition">
+            <td class="px-5 py-3.5">
+              <div class="flex items-center gap-3">
+                <div class="h-14 w-11 rounded-lg overflow-hidden bg-hjs-cream border border-orange-100 shrink-0">
+                  {% if product.main_image %}
+                    <img src="{{ product.main_image.url }}" alt="{{ product.name }}" class="h-full w-full object-cover">
+                  {% endif %}
+                </div>
+                <div class="min-w-0">
+                  <p class="font-bold text-hjs-slate truncate max-w-[240px]">{{ product.name }}</p>
+                  <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs text-hjs-muted">{{ product.category.name }}</span>
+                    {% if product.has_promo_badge %}
+                      <span class="rounded-full px-2 py-0.5 text-[10px] font-bold {{ product.promo_badge|badge_style }}">
+                        {{ product.get_promo_badge_display }}
+                      </span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-3.5 whitespace-nowrap">
+              <p class="font-extrabold text-hjs-orange">{{ product.price|rupiah }}</p>
+              {% if product.original_price %}
+                <p class="text-xs text-gray-400">
+                  <span class="line-through">{{ product.original_price|rupiah }}</span>
+                  <span class="ml-1 font-bold text-rose-600">-{{ product.discount_percentage }}%</span>
+                </p>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3.5 text-center">
+              <div class="flex items-center justify-center gap-1">
+                <span class="h-6 w-6 rounded-md text-[10px] font-extrabold flex items-center justify-center {% if product.shopee_url %}bg-mp-shopee text-white{% else %}bg-gray-100 text-gray-300{% endif %}" title="Shopee">S</span>
+                <span class="h-6 w-6 rounded-md text-[10px] font-extrabold flex items-center justify-center {% if product.tokopedia_url %}bg-mp-tokopedia text-white{% else %}bg-gray-100 text-gray-300{% endif %}" title="Tokopedia">T</span>
+                <span class="h-6 w-6 rounded-md text-[10px] font-extrabold flex items-center justify-center {% if product.tiktok_url %}bg-mp-tiktok text-white{% else %}bg-gray-100 text-gray-300{% endif %}" title="TikTok Shop">TT</span>
+              </div>
+            </td>
+            <td class="px-4 py-3.5 text-center">
+              <form method="post" action="{% url 'dashboard:product_toggle' product.id 'is_active' %}">
+                {% csrf_token %}
+                <button type="submit" class="rounded-full px-3 py-1 text-xs font-bold transition {% if product.is_active %}bg-emerald-100 text-emerald-700 hover:bg-emerald-200{% else %}bg-gray-100 text-gray-500 hover:bg-gray-200{% endif %}">
+                  {% if product.is_active %}Aktif{% else %}Nonaktif{% endif %}
+                </button>
+              </form>
+            </td>
+            <td class="px-4 py-3.5 text-center">
+              <form method="post" action="{% url 'dashboard:product_toggle' product.id 'is_featured' %}">
+                {% csrf_token %}
+                <button type="submit" class="rounded-full px-3 py-1 text-xs font-bold transition {% if product.is_featured %}bg-hjs-gold-soft text-hjs-orange hover:bg-amber-200{% else %}bg-gray-100 text-gray-400 hover:bg-gray-200{% endif %}">
+                  {% if product.is_featured %}★ Ya{% else %}☆ Tidak{% endif %}
+                </button>
+              </form>
+            </td>
+            <td class="px-4 py-3.5 text-center font-bold text-hjs-slate">
+              {{ product.total_clicks }}
+            </td>
+            <td class="px-5 py-3.5 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-2">
+                <a href="{{ product.get_absolute_url }}" target="_blank" class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-hjs-slate hover:border-hjs-orange hover:text-hjs-orange">
+                  Lihat
+                </a>
+                <a href="{% url 'dashboard:product_edit' product.id %}" class="rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-bold text-hjs-orange hover:bg-orange-100">
+                  Edit
+                </a>
+                <form method="post" action="{% url 'dashboard:product_delete' product.id %}" onsubmit="return confirm('Hapus produk {{ product.name|escapejs }} secara permanen?');">
+                  {% csrf_token %}
+                  <button type="submit" class="rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100">
+                    Hapus
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="px-6 py-12 text-center text-hjs-muted">
+              Belum ada produk yang cocok. <a href="{% url 'dashboard:product_create' %}" class="text-hjs-orange font-bold hover:underline">Tambah produk pertama</a>.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+    <div class="px-5 py-4 border-t border-orange-100 flex items-center justify-between text-xs">
+      <span class="text-hjs-muted">Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }}</span>
+      <div class="flex items-center gap-2">
+        {% if page_obj.has_previous %}
+          <a href="?{% query_transform page=page_obj.previous_page_number %}" class="rounded-lg border border-orange-200 px-3 py-1.5 font-bold hover:bg-hjs-cream">← Sebelumnya</a>
+        {% endif %}
+        {% if page_obj.has_next %}
+          <a href="?{% query_transform page=page_obj.next_page_number %}" class="rounded-lg border border-orange-200 px-3 py-1.5 font-bold hover:bg-hjs-cream">Berikutnya →</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
